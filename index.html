@@ -18,12 +18,11 @@
       --surface: #1e293b;
       --surface-light: #334155;
       --primary: #3b82f6;
-      --primary-hover: #2563eb;
       --accent: #10b981;
+      --warning: #f59e0b;
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --border: #334155;
-      --danger: #ef4444;
     }
     * {
       box-sizing: border-box;
@@ -32,10 +31,9 @@
     }
     body {
       margin: 0;
-      padding: 0;
+      padding: 0 0 32px 0;
       background-color: var(--bg);
       color: var(--text);
-      padding-bottom: 32px;
     }
     header {
       background-color: var(--surface);
@@ -52,7 +50,6 @@
       margin: 0;
       font-size: 1.15rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
     }
     .badge {
       font-size: 0.75rem;
@@ -119,13 +116,37 @@
       font-size: 1.05rem;
       font-weight: 600;
       outline: none;
-      transition: border-color 0.2s;
     }
     input[type="number"]:focus {
       border-color: var(--primary);
     }
     input.has-prefix { padding-left: 38px; }
     input.has-suffix { padding-right: 45px; }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+    .checkbox-text {
+      font-size: 0.85rem;
+      line-height: 1.3;
+    }
+    .checkbox-sub {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
     .summary-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -143,12 +164,11 @@
       margin-bottom: 4px;
     }
     .summary-value {
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 700;
     }
-    .summary-value.highlight {
-      color: var(--accent);
-    }
+    .summary-value.highlight { color: var(--accent); }
+    .summary-value.warn { color: var(--warning); }
     .term-cards {
       display: flex;
       flex-direction: column;
@@ -160,7 +180,6 @@
       border-radius: 12px;
       padding: 14px;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
     .term-card.active {
       border-color: var(--primary);
@@ -180,12 +199,11 @@
     .term-pmt {
       font-weight: 800;
       font-size: 1.25rem;
-      color: var(--text);
     }
     .term-details {
       display: flex;
       justify-content: space-between;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
     }
     .table-container {
@@ -209,25 +227,10 @@
       font-weight: 600;
       border-bottom: 1px solid var(--border);
     }
-    th:first-child, td:first-child {
-      text-align: center;
-    }
+    th:first-child, td:first-child { text-align: center; }
     td {
       padding: 8px 6px;
       border-bottom: 1px solid rgba(51, 65, 85, 0.5);
-    }
-    .btn-install {
-      display: none;
-      width: 100%;
-      background: var(--primary);
-      color: white;
-      border: none;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      margin-bottom: 16px;
-      cursor: pointer;
     }
   </style>
 </head>
@@ -238,8 +241,6 @@
   </header>
 
   <div class="container">
-    <button id="installBtn" class="btn-install">Instalar App na Tela Inicial</button>
-
     <div class="card">
       <div class="card-title">Parâmetros da Negociação</div>
       
@@ -268,11 +269,29 @@
       </div>
 
       <div class="input-group">
-        <label for="cetRate">Taxa CET Mensal</label>
+        <label for="insuranceFees">Seguro Prestamista + Tarifas (R$)</label>
+        <div class="input-wrapper">
+          <span class="prefix">R$</span>
+          <input type="number" id="insuranceFees" class="has-prefix" value="0" step="100" inputmode="decimal" />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="cetRate">Taxa Mensal (CET ou Nominal)</label>
         <div class="input-wrapper">
           <input type="number" id="cetRate" class="has-suffix" value="2.20" step="0.05" inputmode="decimal" />
           <span class="suffix">% a.m.</span>
         </div>
+      </div>
+
+      <div class="input-group">
+        <label class="checkbox-row" for="includeIof">
+          <input type="checkbox" id="includeIof" />
+          <div class="checkbox-text">
+            Embutir cálculo de IOF (0,38% + 0,0082%/dia)
+            <span class="checkbox-sub">Marque apenas se a taxa acima for Nominal (desmarque se já for CET)</span>
+          </div>
+        </label>
       </div>
     </div>
 
@@ -284,7 +303,11 @@
           <div class="summary-value highlight" id="totalDownDisplay">R$ 36.000,00</div>
         </div>
         <div class="summary-item">
-          <div class="summary-label">Saldo a Financiar</div>
+          <div class="summary-label">IOF Estimado (<span id="iofTermLabel">48m</span>)</div>
+          <div class="summary-value warn" id="iofDisplay">R$ 0,00</div>
+        </div>
+        <div class="summary-item" style="grid-column: span 2;">
+          <div class="summary-label">Saldo Total Financiado (Veículo + Seguro/Tarifas + IOF)</div>
           <div class="summary-value" id="financedDisplay">R$ 54.000,00</div>
         </div>
       </div>
@@ -321,8 +344,13 @@
     const elCarPrice = document.getElementById('carPrice');
     const elTradeIn = document.getElementById('tradeIn');
     const elCashDown = document.getElementById('cashDown');
+    const elInsuranceFees = document.getElementById('insuranceFees');
     const elCetRate = document.getElementById('cetRate');
+    const elIncludeIof = document.getElementById('includeIof');
+
     const elTotalDown = document.getElementById('totalDownDisplay');
+    const elIofTermLabel = document.getElementById('iofTermLabel');
+    const elIofDisplay = document.getElementById('iofDisplay');
     const elFinanced = document.getElementById('financedDisplay');
     const elTermCards = document.getElementById('termCardsContainer');
     const elScheduleTitle = document.getElementById('scheduleTitle');
@@ -337,23 +365,52 @@
       return pv * (rate * factor) / (factor - 1);
     }
 
+    // Cálculo exato de IOF financiado (método iterativo Price PF: 0,38% fixo + 0,0082%/dia até 365 dias)
+    function solveFinancedWithIOF(basePv, rate, n) {
+      if (basePv <= 0) return { totalPv: 0, iof: 0 };
+      let totalPv = basePv;
+      for (let iter = 0; iter < 15; iter++) {
+        const pmt = calcPMT(totalPv, rate, n);
+        let balance = totalPv;
+        let dailyIofSum = 0;
+        for (let m = 1; m <= n; m++) {
+          const interest = balance * rate;
+          const amort = Math.min(balance, pmt - interest);
+          balance = Math.max(0, balance - amort);
+          const days = Math.min(365, m * 30);
+          dailyIofSum += amort * 0.000082 * days;
+        }
+        const fixedIof = totalPv * 0.0038;
+        const iof = fixedIof + dailyIofSum;
+        totalPv = basePv + iof;
+      }
+      return { totalPv, iof: totalPv - basePv };
+    }
+
     function update() {
       const carPrice = Math.max(0, parseFloat(elCarPrice.value) || 0);
       const tradeIn = Math.max(0, parseFloat(elTradeIn.value) || 0);
       const cashDown = Math.max(0, parseFloat(elCashDown.value) || 0);
+      const insuranceFees = Math.max(0, parseFloat(elInsuranceFees.value) || 0);
       const rate = Math.max(0, parseFloat(elCetRate.value) || 0) / 100;
+      const withIof = elIncludeIof.checked;
 
       const totalDown = tradeIn + cashDown;
-      const pv = Math.max(0, carPrice - totalDown);
+      const basePv = Math.max(0, carPrice - totalDown) + insuranceFees;
 
       elTotalDown.textContent = fmtBRL(totalDown);
-      elFinanced.textContent = fmtBRL(pv);
+      elIofTermLabel.textContent = `${selectedTerm}m`;
+
+      const selectedCalc = withIof ? solveFinancedWithIOF(basePv, rate, selectedTerm) : { totalPv: basePv, iof: 0 };
+      elIofDisplay.textContent = fmtBRL(selectedCalc.iof);
+      elFinanced.textContent = fmtBRL(selectedCalc.totalPv);
 
       elTermCards.innerHTML = '';
       terms.forEach(n => {
-        const pmt = calcPMT(pv, rate, n);
+        const calc = withIof ? solveFinancedWithIOF(basePv, rate, n) : { totalPv: basePv, iof: 0 };
+        const pmt = calcPMT(calc.totalPv, rate, n);
         const totalPaid = pmt * n;
-        const totalInterest = Math.max(0, totalPaid - pv);
+        const totalCost = Math.max(0, totalPaid - Math.max(0, carPrice - totalDown));
 
         const card = document.createElement('div');
         card.className = 'term-card' + (n === selectedTerm ? ' active' : '');
@@ -363,8 +420,8 @@
             <span class="term-pmt">${fmtBRL(pmt)}</span>
           </div>
           <div class="term-details">
-            <span>Total: ${fmtBRL(totalPaid)}</span>
-            <span>Juros: ${fmtBRL(totalInterest)}</span>
+            <span>Total pago: ${fmtBRL(totalPaid)}</span>
+            <span>Encargos: ${fmtBRL(totalCost)}</span>
           </div>
         `;
         card.onclick = () => {
@@ -374,7 +431,7 @@
         elTermCards.appendChild(card);
       });
 
-      renderSchedule(pv, rate, selectedTerm);
+      renderSchedule(selectedCalc.totalPv, rate, selectedTerm);
     }
 
     function renderSchedule(pv, rate, n) {
@@ -401,35 +458,18 @@
       elScheduleBody.innerHTML = rows;
     }
 
-    [elCarPrice, elTradeIn, elCashDown, elCetRate].forEach(el => {
+    [elCarPrice, elTradeIn, elCashDown, elInsuranceFees, elCetRate, elIncludeIof].forEach(el => {
       el.addEventListener('input', update);
+      el.addEventListener('change', update);
     });
 
     update();
 
-    // Registro do Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
-
-    // Prompt de instalação PWA
-    let deferredPrompt;
-    const installBtn = document.getElementById('installBtn');
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      installBtn.style.display = 'block';
-    });
-
-    installBtn.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      installBtn.style.display = 'none';
-    });
   </script>
 </body>
 </html>
