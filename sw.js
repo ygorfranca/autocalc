@@ -1,4 +1,4 @@
-const CACHE_NAME = 'autocalc-v2';
+const CACHE_NAME = 'autocalc-pro-v2';
 const ASSETS = [
   './',
   './index.html',

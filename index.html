@@ -7,8 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="AutoCalc" />
-  <title>AutoCalc - Financiamento</title>
+  <meta name="apple-mobile-web-app-title" content="AutoCalc Pro" />
+  <title>AutoCalc Pro - Simulador Completo</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
@@ -16,10 +16,12 @@
     :root {
       --bg: #0f172a;
       --surface: #1e293b;
-      --surface-light: #334155;
+      --surface-alt: #263349;
       --primary: #3b82f6;
+      --primary-hover: #2563eb;
       --accent: #10b981;
       --warning: #f59e0b;
+      --danger: #ef4444;
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --border: #334155;
@@ -31,66 +33,125 @@
     }
     body {
       margin: 0;
-      padding: 0 0 32px 0;
+      padding: 0 0 40px 0;
       background-color: var(--bg);
       color: var(--text);
     }
     header {
       background-color: var(--surface);
-      padding: 16px 20px;
+      padding: 14px 16px;
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
     header h1 {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 700;
     }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
     .badge {
-      font-size: 0.75rem;
-      background: rgba(59, 130, 246, 0.2);
-      color: #60a5fa;
+      font-size: 0.7rem;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
       padding: 4px 8px;
       border-radius: 6px;
       font-weight: 600;
     }
+    .btn-sm {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sm:active {
+      opacity: 0.8;
+    }
+    .tabs {
+      display: flex;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 53px;
+      z-index: 15;
+    }
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: rgba(59, 130, 246, 0.05);
+    }
     .container {
-      max-width: 540px;
+      max-width: 560px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 14px;
+    }
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
     }
     .card {
       background: var(--surface);
       border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 15px;
+      margin-bottom: 14px;
       border: 1px solid var(--border);
     }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
     .card-title {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--text-muted);
-      margin: 0 0 12px 0;
-      font-weight: 600;
+      margin: 0;
+      font-weight: 700;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
     .input-group {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .input-group:last-child {
       margin-bottom: 0;
     }
     label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.9rem;
-      margin-bottom: 6px;
-      color: #e2e8f0;
+      display: block;
+      font-size: 0.82rem;
+      margin-bottom: 5px;
+      color: #cbd5e1;
+      font-weight: 500;
     }
     .input-wrapper {
       position: relative;
@@ -100,34 +161,34 @@
     .prefix, .suffix {
       position: absolute;
       color: var(--text-muted);
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       font-weight: 500;
       pointer-events: none;
     }
-    .prefix { left: 12px; }
-    .suffix { right: 12px; }
-    input[type="number"] {
+    .prefix { left: 10px; }
+    .suffix { right: 10px; }
+    input[type="number"], select {
       width: 100%;
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 12px;
+      padding: 10px 12px;
       border-radius: 10px;
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 600;
       outline: none;
     }
-    input[type="number"]:focus {
+    input[type="number"]:focus, select:focus {
       border-color: var(--primary);
     }
-    input.has-prefix { padding-left: 38px; }
-    input.has-suffix { padding-right: 45px; }
+    input.has-prefix { padding-left: 34px; }
+    input.has-suffix { padding-right: 42px; }
     .checkbox-row {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 10px;
       background: var(--bg);
-      padding: 12px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       cursor: pointer;
@@ -135,79 +196,99 @@
     .checkbox-row input[type="checkbox"] {
       width: 18px;
       height: 18px;
+      margin-top: 2px;
       accent-color: var(--primary);
     }
     .checkbox-text {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       line-height: 1.3;
     }
     .checkbox-sub {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
       margin-top: 2px;
     }
-    .summary-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .summary-item {
+    .summary-box {
       background: var(--bg);
-      padding: 12px;
+      padding: 11px;
       border-radius: 10px;
       border: 1px solid var(--border);
     }
     .summary-label {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--text-muted);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     .summary-value {
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
     }
-    .summary-value.highlight { color: var(--accent); }
-    .summary-value.warn { color: var(--warning); }
+    .text-accent { color: var(--accent); }
+    .text-warn { color: var(--warning); }
+    .text-primary { color: #60a5fa; }
+    .text-danger { color: var(--danger); }
     .term-cards {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
     .term-card {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      padding: 12px 14px;
       cursor: pointer;
     }
     .term-card.active {
       border-color: var(--primary);
-      background: rgba(59, 130, 246, 0.08);
+      background: rgba(59, 130, 246, 0.1);
     }
     .term-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     .term-months {
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.95rem;
       color: #60a5fa;
     }
     .term-pmt {
       font-weight: 800;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
     }
     .term-details {
       display: flex;
       justify-content: space-between;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
     }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn-action {
+      flex: 1;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .btn-secondary {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
     .table-container {
-      max-height: 280px;
+      max-height: 260px;
       overflow-y: auto;
       border-radius: 8px;
       border: 1px solid var(--border);
@@ -215,13 +296,13 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       text-align: right;
     }
     th {
       background: var(--bg);
       color: var(--text-muted);
-      padding: 8px 6px;
+      padding: 8px 5px;
       position: sticky;
       top: 0;
       font-weight: 600;
@@ -229,143 +310,383 @@
     }
     th:first-child, td:first-child { text-align: center; }
     td {
-      padding: 8px 6px;
+      padding: 7px 5px;
       border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+    }
+    .comp-table th, .comp-table td {
+      text-align: right;
+      padding: 9px 6px;
+      font-size: 0.8rem;
+    }
+    .comp-table th:first-child, .comp-table td:first-child {
+      text-align: left;
+      color: var(--text-muted);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: #064e3b;
+      padding: 10px 18px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 50;
+    }
+    .toast.show {
+      opacity: 1;
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>Simulador Auto (Price)</h1>
-    <span class="badge">PWA Offline</span>
+    <h1>AutoCalc Pro</h1>
+    <div class="header-actions">
+      <button id="resetBtn" class="btn-sm" title="Restaurar valores padrão">Resetar</button>
+      <span class="badge">Offline</span>
+    </div>
   </header>
 
+  <nav class="tabs">
+    <div class="tab active" data-target="view-sim">Simulador</div>
+    <div class="tab" data-target="view-amort">Amortizar</div>
+    <div class="tab" data-target="view-rev">Taxa Real</div>
+    <div class="tab" data-target="view-comp">Comparar</div>
+  </nav>
+
   <div class="container">
-    <div class="card">
-      <div class="card-title">Parâmetros da Negociação</div>
-      
-      <div class="input-group">
-        <label for="carPrice">Valor do Carro Novo</label>
-        <div class="input-wrapper">
-          <span class="prefix">R$</span>
-          <input type="number" id="carPrice" class="has-prefix" value="90000" step="500" inputmode="decimal" />
+    <!-- ABA 1: SIMULADOR PRINCIPAL -->
+    <div id="view-sim" class="view active">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Valores da Negociação</h2>
         </div>
-      </div>
 
-      <div class="input-group">
-        <label for="tradeIn">Valor do Carro Usado (Troca)</label>
-        <div class="input-wrapper">
-          <span class="prefix">R$</span>
-          <input type="number" id="tradeIn" class="has-prefix" value="25000" step="500" inputmode="decimal" />
-        </div>
-      </div>
-
-      <div class="input-group">
-        <label for="cashDown">Entrada em Dinheiro</label>
-        <div class="input-wrapper">
-          <span class="prefix">R$</span>
-          <input type="number" id="cashDown" class="has-prefix" value="11000" step="500" inputmode="decimal" />
-        </div>
-      </div>
-
-      <div class="input-group">
-        <label for="insuranceFees">Seguro Prestamista + Tarifas (R$)</label>
-        <div class="input-wrapper">
-          <span class="prefix">R$</span>
-          <input type="number" id="insuranceFees" class="has-prefix" value="0" step="100" inputmode="decimal" />
-        </div>
-      </div>
-
-      <div class="input-group">
-        <label for="cetRate">Taxa Mensal (CET ou Nominal)</label>
-        <div class="input-wrapper">
-          <input type="number" id="cetRate" class="has-suffix" value="2.20" step="0.05" inputmode="decimal" />
-          <span class="suffix">% a.m.</span>
-        </div>
-      </div>
-
-      <div class="input-group">
-        <label class="checkbox-row" for="includeIof">
-          <input type="checkbox" id="includeIof" />
-          <div class="checkbox-text">
-            Embutir cálculo de IOF (0,38% + 0,0082%/dia)
-            <span class="checkbox-sub">Marque apenas se a taxa acima for Nominal (desmarque se já for CET)</span>
+        <div class="grid-2">
+          <div class="input-group">
+            <label for="carPrice">Valor do Carro</label>
+            <div class="input-wrapper">
+              <span class="prefix">R$</span>
+              <input type="number" id="carPrice" class="has-prefix" value="90000" step="500" inputmode="decimal" />
+            </div>
           </div>
-        </label>
+          <div class="input-group">
+            <label for="docCost">Doc / IPVA / Transf.</label>
+            <div class="input-wrapper">
+              <span class="prefix">R$</span>
+              <input type="number" id="docCost" class="has-prefix" value="0" step="100" inputmode="decimal" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="input-group">
+            <label for="tradeIn">Usado na Troca</label>
+            <div class="input-wrapper">
+              <span class="prefix">R$</span>
+              <input type="number" id="tradeIn" class="has-prefix" value="25000" step="500" inputmode="decimal" />
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="cashDown">Entrada Dinheiro</label>
+            <div class="input-wrapper">
+              <span class="prefix">R$</span>
+              <input type="number" id="cashDown" class="has-prefix" value="11000" step="500" inputmode="decimal" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="input-group">
+            <label for="insuranceFees">Seguro + Tarifas</label>
+            <div class="input-wrapper">
+              <span class="prefix">R$</span>
+              <input type="number" id="insuranceFees" class="has-prefix" value="0" step="100" inputmode="decimal" />
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="cetRate">Taxa Mensal</label>
+            <div class="input-wrapper">
+              <input type="number" id="cetRate" class="has-suffix" value="2.20" step="0.05" inputmode="decimal" />
+              <span class="suffix">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-group" style="margin-top: 10px;">
+          <label class="checkbox-row" for="includeIof">
+            <input type="checkbox" id="includeIof" />
+            <div class="checkbox-text">
+              Calcular IOF automaticamente (0,38% + 0,0082%/dia)
+              <span class="checkbox-sub">Marque se a taxa acima for Nominal. Deixe desmarcado se já for CET.</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Resumo de Caixa e Financiamento</h2>
+        </div>
+        <div class="grid-2">
+          <div class="summary-box">
+            <div class="summary-label">Entrada Total (Carro + $)</div>
+            <div class="summary-value text-accent" id="totalDownDisplay">R$ 36.000,00</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Desembolso Inicial (+Doc)</div>
+            <div class="summary-value" id="cashOutDisplay">R$ 11.000,00</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">IOF Estimado (<span id="iofTermLabel">48m</span>)</div>
+            <div class="summary-value text-warn" id="iofDisplay">R$ 0,00</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Saldo Financiado</div>
+            <div class="summary-value text-primary" id="financedDisplay">R$ 54.000,00</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="copyWhatsAppBtn" class="btn-action">Copiar Resumo (WhatsApp)</button>
+        </div>
+        <div class="btn-row">
+          <button id="savePropABtn" class="btn-action btn-secondary">Salvar Proposta A</button>
+          <button id="savePropBBtn" class="btn-action btn-secondary">Salvar Proposta B</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Parcelas por Prazo (Toque para selecionar)</h2>
+        </div>
+        <div class="term-cards" id="termCardsContainer"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title" id="scheduleTitle">Tabela Price - 48 Meses</h2>
+        </div>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Mês</th>
+                <th>Parcela</th>
+                <th>Juros</th>
+                <th>Amort.</th>
+                <th>Saldo</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">Resumo da Operação</div>
-      <div class="summary-grid">
-        <div class="summary-item">
-          <div class="summary-label">Total de Entrada</div>
-          <div class="summary-value highlight" id="totalDownDisplay">R$ 36.000,00</div>
+    <!-- ABA 2: AMORTIZAÇÃO EXTRAORDINÁRIA -->
+    <div id="view-amort" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Antecipação de Parcelas (De trás para frente)</h2>
         </div>
-        <div class="summary-item">
-          <div class="summary-label">IOF Estimado (<span id="iofTermLabel">48m</span>)</div>
-          <div class="summary-value warn" id="iofDisplay">R$ 0,00</div>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0;">
+          Simula quanto você economiza ao usar um valor extra (ex: 13º salário, férias) para quitar as últimas parcelas do contrato atual selecionado na aba Simulador.
+        </p>
+
+        <div class="grid-2">
+          <div class="input-group">
+            <label for="extraAmount">Valor Extra Disponível</label>
+            <div class="input-wrapper">
+              <span class="prefix">R$</span>
+              <input type="number" id="extraAmount" class="has-prefix" value="5000" step="500" inputmode="decimal" />
+            </div>
+          </div>
+          <div class="input-group">
+            <label for="amortStartMonth">Mês do Pagamento</label>
+            <div class="input-wrapper">
+              <input type="number" id="amortStartMonth" value="1" min="1" max="60" inputmode="numeric" />
+            </div>
+          </div>
         </div>
-        <div class="summary-item" style="grid-column: span 2;">
-          <div class="summary-label">Saldo Total Financiado (Veículo + Seguro/Tarifas + IOF)</div>
-          <div class="summary-value" id="financedDisplay">R$ 54.000,00</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Resultado da Antecipação (<span id="amortBaseLabel">48x</span>)</h2>
+        </div>
+        <div class="grid-2">
+          <div class="summary-box">
+            <div class="summary-label">Parcelas Eliminadas</div>
+            <div class="summary-value text-primary" id="amortCutMonths">0 meses</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Novo Prazo Restante</div>
+            <div class="summary-value" id="amortNewTerm">48 meses</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Valor Bruto das Parcelas</div>
+            <div class="summary-value" id="amortGrossSaved">R$ 0,00</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Economia Real em Juros</div>
+            <div class="summary-value text-accent" id="amortNetSaved">R$ 0,00</div>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">Simulação por Prazo (Toque para detalhar)</div>
-      <div class="term-cards" id="termCardsContainer"></div>
+    <!-- ABA 3: ENGENHARIA REVERSA (DESCOBRIR TAXA REAL) -->
+    <div id="view-rev" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Descobrir Taxa CET Real da Loja</h2>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0;">
+          O vendedor informou apenas o valor financiado, o prazo e a parcela? Descubra a taxa real embutida pelo banco.
+        </p>
+
+        <div class="input-group">
+          <label for="revPv">Valor Líquido Financiado (Carro - Entrada)</label>
+          <div class="input-wrapper">
+            <span class="prefix">R$</span>
+            <input type="number" id="revPv" class="has-prefix" value="54000" step="500" inputmode="decimal" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="input-group">
+            <label for="revTerm">Prazo (Meses)</label>
+            <input type="number" id="revTerm" value="48" min="1" max="72" inputmode="numeric" />
+          </div>
+          <div class="input-group">
+            <label for="revPmt">Parcela Cobrada</label>
+            <div class="input-wrapper">
+              <span class="prefix">R$</span>
+              <input type="number" id="revPmt" class="has-prefix" value="1832.91" step="10" inputmode="decimal" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Diagnóstico da Proposta</h2>
+        </div>
+        <div class="grid-2">
+          <div class="summary-box">
+            <div class="summary-label">CET Mensal Real</div>
+            <div class="summary-value text-warn" id="revMonthlyRate">0,00% a.m.</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">CET Anual Equivalente</div>
+            <div class="summary-value" id="revAnnualRate">0,00% a.a.</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Total Pago no Contrato</div>
+            <div class="summary-value" id="revTotalPaid">R$ 0,00</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-label">Juros + Encargos Ocultos</div>
+            <div class="summary-value text-danger" id="revTotalInterest">R$ 0,00</div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="card">
-      <div class="card-title" id="scheduleTitle">Tabela Price - 48 Meses</div>
-      <div class="table-container">
-        <table>
+    <!-- ABA 4: COMPARADOR LADO A LADO -->
+    <div id="view-comp" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Comparador: Proposta A vs Proposta B</h2>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0;">
+          Configure cenários na aba <strong>Simulador</strong> e toque em <em>Salvar Proposta A</em> ou <em>B</em> para comparar aqui.
+        </p>
+
+        <table class="comp-table">
           <thead>
             <tr>
-              <th>Mês</th>
-              <th>Parcela</th>
-              <th>Juros</th>
-              <th>Amort.</th>
-              <th>Saldo</th>
+              <th>Item</th>
+              <th style="color: #60a5fa;">Proposta A</th>
+              <th style="color: #34d399;">Proposta B</th>
             </tr>
           </thead>
-          <tbody id="scheduleBody"></tbody>
+          <tbody id="compTableBody"></tbody>
         </table>
+
+        <div class="summary-box" style="margin-top: 14px;" id="compVerdictBox">
+          Salve duas propostas para ver a diferença financeira entre elas.
+        </div>
       </div>
     </div>
   </div>
 
+  <div id="toast" class="toast">Copiado!</div>
+
   <script>
+    const STORAGE_KEY = 'autocalc_pro_state_v1';
     const terms = [12, 24, 36, 48, 60];
-    let selectedTerm = 48;
 
-    const elCarPrice = document.getElementById('carPrice');
-    const elTradeIn = document.getElementById('tradeIn');
-    const elCashDown = document.getElementById('cashDown');
-    const elInsuranceFees = document.getElementById('insuranceFees');
-    const elCetRate = document.getElementById('cetRate');
-    const elIncludeIof = document.getElementById('includeIof');
+    const defaultState = {
+      carPrice: 90000,
+      docCost: 0,
+      tradeIn: 25000,
+      cashDown: 11000,
+      insuranceFees: 0,
+      cetRate: 2.20,
+      includeIof: false,
+      selectedTerm: 48,
+      extraAmount: 5000,
+      amortStartMonth: 1,
+      revPv: 54000,
+      revTerm: 48,
+      revPmt: 1832.91,
+      propA: null,
+      propB: null
+    };
 
-    const elTotalDown = document.getElementById('totalDownDisplay');
-    const elIofTermLabel = document.getElementById('iofTermLabel');
-    const elIofDisplay = document.getElementById('iofDisplay');
-    const elFinanced = document.getElementById('financedDisplay');
-    const elTermCards = document.getElementById('termCardsContainer');
-    const elScheduleTitle = document.getElementById('scheduleTitle');
-    const elScheduleBody = document.getElementById('scheduleBody');
+    let state = loadState();
 
-    const fmtBRL = (val) => val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        return { ...defaultState, ...JSON.parse(raw) };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    const fmtBRL = (val) => (isFinite(val) ? val : 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const fmtPct = (val) => (isFinite(val) ? val : 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
 
     function calcPMT(pv, rate, n) {
-      if (pv <= 0) return 0;
+      if (pv <= 0 || n <= 0) return 0;
       if (rate === 0) return pv / n;
       const factor = Math.pow(1 + rate, n);
       return pv * (rate * factor) / (factor - 1);
     }
 
-    // Cálculo exato de IOF financiado (método iterativo Price PF: 0,38% fixo + 0,0082%/dia até 365 dias)
     function solveFinancedWithIOF(basePv, rate, n) {
       if (basePv <= 0) return { totalPv: 0, iof: 0 };
       let totalPv = basePv;
@@ -387,33 +708,119 @@
       return { totalPv, iof: totalPv - basePv };
     }
 
-    function update() {
-      const carPrice = Math.max(0, parseFloat(elCarPrice.value) || 0);
-      const tradeIn = Math.max(0, parseFloat(elTradeIn.value) || 0);
-      const cashDown = Math.max(0, parseFloat(elCashDown.value) || 0);
-      const insuranceFees = Math.max(0, parseFloat(elInsuranceFees.value) || 0);
-      const rate = Math.max(0, parseFloat(elCetRate.value) || 0) / 100;
-      const withIof = elIncludeIof.checked;
+    // Bisseção para encontrar taxa mensal a partir de PV, n e PMT
+    function solveRate(pv, pmt, n) {
+      if (pv <= 0 || pmt <= 0 || n <= 0) return 0;
+      if (pmt * n <= pv) return 0;
+      let low = 0;
+      let high = 1.0; // 100% a.m.
+      for (let i = 0; i < 60; i++) {
+        const mid = (low + high) / 2;
+        const guessPmt = calcPMT(pv, mid, n);
+        if (guessPmt > pmt) high = mid;
+        else low = mid;
+      }
+      return (low + high) / 2;
+    }
 
-      const totalDown = tradeIn + cashDown;
-      const basePv = Math.max(0, carPrice - totalDown) + insuranceFees;
+    // Bind inputs
+    const numInputs = ['carPrice', 'docCost', 'tradeIn', 'cashDown', 'insuranceFees', 'cetRate', 'extraAmount', 'amortStartMonth', 'revPv', 'revTerm', 'revPmt'];
 
-      elTotalDown.textContent = fmtBRL(totalDown);
-      elIofTermLabel.textContent = `${selectedTerm}m`;
+    function syncInputsFromState() {
+      numInputs.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = state[id];
+      });
+      document.getElementById('includeIof').checked = !!state.includeIof;
+    }
 
-      const selectedCalc = withIof ? solveFinancedWithIOF(basePv, rate, selectedTerm) : { totalPv: basePv, iof: 0 };
-      elIofDisplay.textContent = fmtBRL(selectedCalc.iof);
-      elFinanced.textContent = fmtBRL(selectedCalc.totalPv);
+    numInputs.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => {
+        state[id] = Math.max(0, parseFloat(el.value) || 0);
+        saveState();
+        renderAll();
+      });
+    });
 
-      elTermCards.innerHTML = '';
+    document.getElementById('includeIof').addEventListener('change', (e) => {
+      state.includeIof = e.target.checked;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state = { ...defaultState };
+      saveState();
+      syncInputsFromState();
+      renderAll();
+      showToast('Valores restaurados!');
+    });
+
+    // Navegação por abas
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.target).classList.add('active');
+      });
+    });
+
+    function getCurrentScenario() {
+      const totalDown = state.tradeIn + state.cashDown;
+      const netCar = Math.max(0, state.carPrice - totalDown);
+      const basePv = netCar + state.insuranceFees;
+      const rate = state.cetRate / 100;
+      const calc = state.includeIof
+        ? solveFinancedWithIOF(basePv, rate, state.selectedTerm)
+        : { totalPv: basePv, iof: 0 };
+      const pmt = calcPMT(calc.totalPv, rate, state.selectedTerm);
+      const totalPaid = pmt * state.selectedTerm;
+      const totalCost = Math.max(0, totalPaid - netCar);
+
+      return {
+        carPrice: state.carPrice,
+        docCost: state.docCost,
+        totalDown,
+        cashOut: state.cashDown + state.docCost,
+        insuranceFees: state.insuranceFees,
+        iof: calc.iof,
+        financedPv: calc.totalPv,
+        ratePct: state.cetRate,
+        includeIof: state.includeIof,
+        term: state.selectedTerm,
+        pmt,
+        totalPaid,
+        totalCost
+      };
+    }
+
+    function renderSimulator() {
+      const sc = getCurrentScenario();
+      const totalDown = state.tradeIn + state.cashDown;
+      const netCar = Math.max(0, state.carPrice - totalDown);
+      const basePv = netCar + state.insuranceFees;
+      const rate = state.cetRate / 100;
+
+      document.getElementById('totalDownDisplay').textContent = fmtBRL(sc.totalDown);
+      document.getElementById('cashOutDisplay').textContent = fmtBRL(sc.cashOut);
+      document.getElementById('iofTermLabel').textContent = `${state.selectedTerm}m`;
+      document.getElementById('iofDisplay').textContent = fmtBRL(sc.iof);
+      document.getElementById('financedDisplay').textContent = fmtBRL(sc.financedPv);
+
+      const container = document.getElementById('termCardsContainer');
+      container.innerHTML = '';
+
       terms.forEach(n => {
-        const calc = withIof ? solveFinancedWithIOF(basePv, rate, n) : { totalPv: basePv, iof: 0 };
-        const pmt = calcPMT(calc.totalPv, rate, n);
+        const c = state.includeIof ? solveFinancedWithIOF(basePv, rate, n) : { totalPv: basePv, iof: 0 };
+        const pmt = calcPMT(c.totalPv, rate, n);
         const totalPaid = pmt * n;
-        const totalCost = Math.max(0, totalPaid - Math.max(0, carPrice - totalDown));
+        const totalCost = Math.max(0, totalPaid - netCar);
 
         const card = document.createElement('div');
-        card.className = 'term-card' + (n === selectedTerm ? ' active' : '');
+        card.className = 'term-card' + (n === state.selectedTerm ? ' active' : '');
         card.innerHTML = `
           <div class="term-header">
             <span class="term-months">${n}x meses</span>
@@ -421,49 +828,182 @@
           </div>
           <div class="term-details">
             <span>Total pago: ${fmtBRL(totalPaid)}</span>
-            <span>Encargos: ${fmtBRL(totalCost)}</span>
+            <span>Juros/Encargos: ${fmtBRL(totalCost)}</span>
           </div>
         `;
         card.onclick = () => {
-          selectedTerm = n;
-          update();
+          state.selectedTerm = n;
+          saveState();
+          renderAll();
         };
-        elTermCards.appendChild(card);
+        container.appendChild(card);
       });
 
-      renderSchedule(selectedCalc.totalPv, rate, selectedTerm);
-    }
-
-    function renderSchedule(pv, rate, n) {
-      elScheduleTitle.textContent = `Tabela Price - ${n} Meses`;
-      const pmt = calcPMT(pv, rate, n);
-      let balance = pv;
+      // Tabela Price
+      document.getElementById('scheduleTitle').textContent = `Tabela Price - ${state.selectedTerm} Meses`;
+      const tbody = document.getElementById('scheduleBody');
+      let balance = sc.financedPv;
       let rows = '';
-
-      for (let m = 1; m <= n; m++) {
+      for (let m = 1; m <= state.selectedTerm; m++) {
         const interest = balance * rate;
-        const amort = Math.min(balance, pmt - interest);
+        const amort = Math.min(balance, sc.pmt - interest);
         balance = Math.max(0, balance - amort);
-
         rows += `
           <tr>
             <td>${m}</td>
-            <td>${fmtBRL(pmt)}</td>
+            <td>${fmtBRL(sc.pmt)}</td>
             <td>${fmtBRL(interest)}</td>
             <td>${fmtBRL(amort)}</td>
             <td>${fmtBRL(balance)}</td>
           </tr>
         `;
       }
-      elScheduleBody.innerHTML = rows;
+      tbody.innerHTML = rows;
     }
 
-    [elCarPrice, elTradeIn, elCashDown, elInsuranceFees, elCetRate, elIncludeIof].forEach(el => {
-      el.addEventListener('input', update);
-      el.addEventListener('change', update);
+    function renderAmortization() {
+      const sc = getCurrentScenario();
+      const rate = state.cetRate / 100;
+      const n = state.selectedTerm;
+      const extra = state.extraAmount;
+      const startM = Math.min(n, Math.max(1, Math.floor(state.amortStartMonth || 1)));
+
+      document.getElementById('amortBaseLabel').textContent = `${n}x de ${fmtBRL(sc.pmt)}`;
+
+      let budget = extra;
+      let cutCount = 0;
+      let grossSaved = 0;
+
+      // Desconta parcelas do fim para o início a valor presente até a data de pagamento (startM)
+      for (let k = n; k >= startM; k--) {
+        const monthsAhead = k - startM + 1;
+        const pvInstallment = rate > 0 ? sc.pmt / Math.pow(1 + rate, monthsAhead) : sc.pmt;
+        if (budget >= pvInstallment) {
+          budget -= pvInstallment;
+          cutCount++;
+          grossSaved += sc.pmt;
+        } else {
+          break;
+        }
+      }
+
+      const spent = extra - budget;
+      const netSaved = Math.max(0, grossSaved - spent);
+      const newTerm = Math.max(0, n - cutCount);
+
+      document.getElementById('amortCutMonths').textContent = `${cutCount} ${cutCount === 1 ? 'parcela' : 'parcelas'}`;
+      document.getElementById('amortNewTerm').textContent = `${newTerm} meses`;
+      document.getElementById('amortGrossSaved').textContent = fmtBRL(grossSaved);
+      document.getElementById('amortNetSaved').textContent = fmtBRL(netSaved);
+    }
+
+    function renderReverse() {
+      const pv = state.revPv;
+      const n = Math.max(1, Math.floor(state.revTerm || 1));
+      const pmt = state.revPmt;
+
+      const mRate = solveRate(pv, pmt, n);
+      const aRate = (Math.pow(1 + mRate, 12) - 1) * 100;
+      const totalPaid = pmt * n;
+      const totalInterest = Math.max(0, totalPaid - pv);
+
+      document.getElementById('revMonthlyRate').textContent = fmtPct(mRate * 100) + ' a.m.';
+      document.getElementById('revAnnualRate').textContent = fmtPct(aRate) + ' a.a.';
+      document.getElementById('revTotalPaid').textContent = fmtBRL(totalPaid);
+      document.getElementById('revTotalInterest').textContent = fmtBRL(totalInterest);
+    }
+
+    function renderComparison() {
+      const a = state.propA;
+      const b = state.propB;
+      const tbody = document.getElementById('compTableBody');
+
+      const valA = (fn) => (a ? fn(a) : '—');
+      const valB = (fn) => (b ? fn(b) : '—');
+
+      const rows = [
+        ['Valor do Carro', valA(x => fmtBRL(x.carPrice)), valB(x => fmtBRL(x.carPrice))],
+        ['Entrada Total', valA(x => fmtBRL(x.totalDown)), valB(x => fmtBRL(x.totalDown))],
+        ['Seguro/Tarifas', valA(x => fmtBRL(x.insuranceFees)), valB(x => fmtBRL(x.insuranceFees))],
+        ['Saldo Financiado', valA(x => fmtBRL(x.financedPv)), valB(x => fmtBRL(x.financedPv))],
+        ['Taxa Mensal', valA(x => fmtPct(x.ratePct)), valB(x => fmtPct(x.ratePct))],
+        ['Prazo', valA(x => `${x.term}x`), valB(x => `${x.term}x`)],
+        ['Parcela', valA(x => `<strong>${fmtBRL(x.pmt)}</strong>`), valB(x => `<strong>${fmtBRL(x.pmt)}</strong>`)],
+        ['Total Pago', valA(x => fmtBRL(x.totalPaid)), valB(x => fmtBRL(x.totalPaid))],
+        ['Juros/Encargos', valA(x => fmtBRL(x.totalCost)), valB(x => fmtBRL(x.totalCost))]
+      ];
+
+      tbody.innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+      const verdictBox = document.getElementById('compVerdictBox');
+      if (a && b) {
+        const diffTotal = Math.abs(a.totalPaid - b.totalPaid);
+        const diffPmt = Math.abs(a.pmt - b.pmt);
+        const cheaper = a.totalPaid < b.totalPaid ? 'Proposta A' : (b.totalPaid < a.totalPaid ? 'Proposta B' : 'Empate');
+        if (cheaper === 'Empate') {
+          verdictBox.innerHTML = 'As duas propostas têm exatamente o mesmo custo total.';
+        } else {
+          verdictBox.innerHTML = `A <strong class="text-accent">${cheaper}</strong> economiza <strong>${fmtBRL(diffTotal)}</strong> no total do financiamento (diferença de <strong>${fmtBRL(diffPmt)}/mês</strong> na parcela).`;
+        }
+      } else {
+        verdictBox.textContent = 'Salve duas propostas na aba Simulador para comparar a diferença.';
+      }
+    }
+
+    function renderAll() {
+      renderSimulator();
+      renderAmortization();
+      renderReverse();
+      renderComparison();
+    }
+
+    // Ações de Salvar Proposta e Copiar WhatsApp
+    document.getElementById('savePropABtn').addEventListener('click', () => {
+      state.propA = getCurrentScenario();
+      saveState();
+      renderComparison();
+      showToast('Salvo na Proposta A!');
     });
 
-    update();
+    document.getElementById('savePropBBtn').addEventListener('click', () => {
+      state.propB = getCurrentScenario();
+      saveState();
+      renderComparison();
+      showToast('Salvo na Proposta B!');
+    });
+
+    document.getElementById('copyWhatsAppBtn').addEventListener('click', async () => {
+      const sc = getCurrentScenario();
+      const lines = [
+        `*Simulação de Financiamento*`,
+        `• Valor do Carro: ${fmtBRL(sc.carPrice)}`,
+        `• Entrada: ${fmtBRL(sc.totalDown)} (Usado: ${fmtBRL(state.tradeIn)} + Dinheiro: ${fmtBRL(state.cashDown)})`,
+        sc.docCost > 0 ? `• Documentação/IPVA: ${fmtBRL(sc.docCost)}` : null,
+        sc.insuranceFees > 0 ? `• Seguro/Tarifas embutidas: ${fmtBRL(sc.insuranceFees)}` : null,
+        sc.iof > 0 ? `• IOF estimado: ${fmtBRL(sc.iof)}` : null,
+        `• Saldo Financiado: ${fmtBRL(sc.financedPv)}`,
+        `• Taxa: ${fmtPct(sc.ratePct)} a.m.`,
+        `• Plano: *${sc.term}x de ${fmtBRL(sc.pmt)}*`,
+        `• Total Financiado: ${fmtBRL(sc.totalPaid)} (Juros/Encargos: ${fmtBRL(sc.totalCost)})`
+      ].filter(Boolean).join('
+');
+
+      try {
+        await navigator.clipboard.writeText(lines);
+        showToast('Resumo copiado para o WhatsApp!');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = lines;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Resumo copiado!');
+      }
+    });
+
+    syncInputsFromState();
+    renderAll();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

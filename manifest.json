@@ -1,7 +1,7 @@
 {
-  "name": "AutoCalc - Simulador de Financiamento",
-  "short_name": "AutoCalc",
-  "description": "Calculadora mobile de financiamento de veículos (Sistema Price) offline.",
+  "name": "AutoCalc Pro - Simulador de Financiamento",
+  "short_name": "AutoCalc Pro",
+  "description": "Calculadora mobile completa de financiamento de veículos (Sistema Price) offline.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",
