@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AutoCalc" />
+  <title>AutoCalc - Financiamento</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --danger: #ef4444;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 32px;
+    }
+    header {
+      background-color: var(--surface);
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .badge {
+      font-size: 0.75rem;
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0 0 12px 0;
+      font-weight: 600;
+    }
+    .input-group {
+      margin-bottom: 14px;
+    }
+    .input-group:last-child {
+      margin-bottom: 0;
+    }
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      color: #e2e8f0;
+    }
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .prefix, .suffix {
+      position: absolute;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+      pointer-events: none;
+    }
+    .prefix { left: 12px; }
+    .suffix { right: 12px; }
+    input[type="number"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="number"]:focus {
+      border-color: var(--primary);
+    }
+    input.has-prefix { padding-left: 38px; }
+    input.has-suffix { padding-right: 45px; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .summary-item {
+      background: var(--bg);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .summary-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .summary-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .summary-value.highlight {
+      color: var(--accent);
+    }
+    .term-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .term-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .term-card.active {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.08);
+    }
+    .term-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .term-months {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #60a5fa;
+    }
+    .term-pmt {
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+    .term-details {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+    .table-container {
+      max-height: 280px;
+      overflow-y: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      text-align: right;
+    }
+    th {
+      background: var(--bg);
+      color: var(--text-muted);
+      padding: 8px 6px;
+      position: sticky;
+      top: 0;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+    }
+    th:first-child, td:first-child {
+      text-align: center;
+    }
+    td {
+      padding: 8px 6px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+    }
+    .btn-install {
+      display: none;
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Simulador Auto (Price)</h1>
+    <span class="badge">PWA Offline</span>
+  </header>
+
+  <div class="container">
+    <button id="installBtn" class="btn-install">Instalar App na Tela Inicial</button>
+
+    <div class="card">
+      <div class="card-title">Parâmetros da Negociação</div>
+      
+      <div class="input-group">
+        <label for="carPrice">Valor do Carro Novo</label>
+        <div class="input-wrapper">
+          <span class="prefix">R$</span>
+          <input type="number" id="carPrice" class="has-prefix" value="90000" step="500" inputmode="decimal" />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="tradeIn">Valor do Carro Usado (Troca)</label>
+        <div class="input-wrapper">
+          <span class="prefix">R$</span>
+          <input type="number" id="tradeIn" class="has-prefix" value="25000" step="500" inputmode="decimal" />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="cashDown">Entrada em Dinheiro</label>
+        <div class="input-wrapper">
+          <span class="prefix">R$</span>
+          <input type="number" id="cashDown" class="has-prefix" value="11000" step="500" inputmode="decimal" />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label for="cetRate">Taxa CET Mensal</label>
+        <div class="input-wrapper">
+          <input type="number" id="cetRate" class="has-suffix" value="2.20" step="0.05" inputmode="decimal" />
+          <span class="suffix">% a.m.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Resumo da Operação</div>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-label">Total de Entrada</div>
+          <div class="summary-value highlight" id="totalDownDisplay">R$ 36.000,00</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-label">Saldo a Financiar</div>
+          <div class="summary-value" id="financedDisplay">R$ 54.000,00</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Simulação por Prazo (Toque para detalhar)</div>
+      <div class="term-cards" id="termCardsContainer"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" id="scheduleTitle">Tabela Price - 48 Meses</div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Mês</th>
+              <th>Parcela</th>
+              <th>Juros</th>
+              <th>Amort.</th>
+              <th>Saldo</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const terms = [12, 24, 36, 48, 60];
+    let selectedTerm = 48;
+
+    const elCarPrice = document.getElementById('carPrice');
+    const elTradeIn = document.getElementById('tradeIn');
+    const elCashDown = document.getElementById('cashDown');
+    const elCetRate = document.getElementById('cetRate');
+    const elTotalDown = document.getElementById('totalDownDisplay');
+    const elFinanced = document.getElementById('financedDisplay');
+    const elTermCards = document.getElementById('termCardsContainer');
+    const elScheduleTitle = document.getElementById('scheduleTitle');
+    const elScheduleBody = document.getElementById('scheduleBody');
+
+    const fmtBRL = (val) => val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function calcPMT(pv, rate, n) {
+      if (pv <= 0) return 0;
+      if (rate === 0) return pv / n;
+      const factor = Math.pow(1 + rate, n);
+      return pv * (rate * factor) / (factor - 1);
+    }
+
+    function update() {
+      const carPrice = Math.max(0, parseFloat(elCarPrice.value) || 0);
+      const tradeIn = Math.max(0, parseFloat(elTradeIn.value) || 0);
+      const cashDown = Math.max(0, parseFloat(elCashDown.value) || 0);
+      const rate = Math.max(0, parseFloat(elCetRate.value) || 0) / 100;
+
+      const totalDown = tradeIn + cashDown;
+      const pv = Math.max(0, carPrice - totalDown);
+
+      elTotalDown.textContent = fmtBRL(totalDown);
+      elFinanced.textContent = fmtBRL(pv);
+
+      elTermCards.innerHTML = '';
+      terms.forEach(n => {
+        const pmt = calcPMT(pv, rate, n);
+        const totalPaid = pmt * n;
+        const totalInterest = Math.max(0, totalPaid - pv);
+
+        const card = document.createElement('div');
+        card.className = 'term-card' + (n === selectedTerm ? ' active' : '');
+        card.innerHTML = `
+          <div class="term-header">
+            <span class="term-months">${n}x meses</span>
+            <span class="term-pmt">${fmtBRL(pmt)}</span>
+          </div>
+          <div class="term-details">
+            <span>Total: ${fmtBRL(totalPaid)}</span>
+            <span>Juros: ${fmtBRL(totalInterest)}</span>
+          </div>
+        `;
+        card.onclick = () => {
+          selectedTerm = n;
+          update();
+        };
+        elTermCards.appendChild(card);
+      });
+
+      renderSchedule(pv, rate, selectedTerm);
+    }
+
+    function renderSchedule(pv, rate, n) {
+      elScheduleTitle.textContent = `Tabela Price - ${n} Meses`;
+      const pmt = calcPMT(pv, rate, n);
+      let balance = pv;
+      let rows = '';
+
+      for (let m = 1; m <= n; m++) {
+        const interest = balance * rate;
+        const amort = Math.min(balance, pmt - interest);
+        balance = Math.max(0, balance - amort);
+
+        rows += `
+          <tr>
+            <td>${m}</td>
+            <td>${fmtBRL(pmt)}</td>
+            <td>${fmtBRL(interest)}</td>
+            <td>${fmtBRL(amort)}</td>
+            <td>${fmtBRL(balance)}</td>
+          </tr>
+        `;
+      }
+      elScheduleBody.innerHTML = rows;
+    }
+
+    [elCarPrice, elTradeIn, elCashDown, elCetRate].forEach(el => {
+      el.addEventListener('input', update);
+    });
+
+    update();
+
+    // Registro do Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // Prompt de instalação PWA
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'block';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
