@@ -985,9 +985,8 @@
         `• Taxa: ${fmtPct(sc.ratePct)} a.m.`,
         `• Plano: *${sc.term}x de ${fmtBRL(sc.pmt)}*`,
         `• Total Financiado: ${fmtBRL(sc.totalPaid)} (Juros/Encargos: ${fmtBRL(sc.totalCost)})`
-      ].filter(Boolean).join('
-');
-
+      ].filter(Boolean).join(String.fromCharCode(10));
+      
       try {
         await navigator.clipboard.writeText(lines);
         showToast('Resumo copiado para o WhatsApp!');
